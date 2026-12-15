@@ -193,18 +193,15 @@ describe('AmountInputDirective', () => {
       expect(host.control.value).toBe(12);
     });
 
-    it('refuses a decimal separator after a comma that cannot be a thousand separator', () => {
+    it.each([
+      ['1,5.', '1,5', 1.5],
+      ['1.234,', '1.234', 1.234],
+      ['1.234.', '1.234', 1.234],
+    ])('refuses the second separator of "%s"', (typed, text, value) => {
       focus();
-      type('1,5.');
-      expect(input.value).toBe('1,5');
-      expect(host.control.value).toBe(1.5);
-    });
-
-    it('refuses a decimal separator after a point that cannot be a thousand separator', () => {
-      focus();
-      type('0.234,');
-      expect(input.value).toBe('0.234');
-      expect(host.control.value).toBe(0.234);
+      type(typed);
+      expect(input.value).toBe(text);
+      expect(host.control.value).toBe(value);
     });
 
     it('puts the caret back where the refused character was typed', () => {
@@ -228,63 +225,42 @@ describe('AmountInputDirective', () => {
     });
   });
 
-  /**
-   * A user who types the amount the way the screen shows it ("1.234,56" in Dutch) must not end up with 1.2345:
-   * refusing only the comma would let the digits after it run on into the decimals.
-   */
-  describe('typing thousand separators', () => {
-    it('drops the thousand separators once the decimal separator is typed', () => {
-      setup('nl-BE');
-      focus();
-      type('1.234,56');
-      expect(input.value).toBe('1234,56');
-      expect(host.control.value).toBe(1234.56);
-      blur();
-      expect(input.value).toBe('1.234,56');
-    });
-
-    it('reads several thousand separators as a whole number', () => {
-      setup('nl-BE');
-      focus();
-      type('1.234.567');
-      expect(input.value).toBe('1.234.567');
-      expect(host.control.value).toBe(1234567);
-      type(',8');
-      expect(input.value).toBe('1234567,8');
-      expect(host.control.value).toBe(1234567.8);
-    });
-
-    it('reads a second thousand separator with an unfinished group as a whole number', () => {
-      setup('nl-BE', 2);
-      focus();
-      type('1.234.5');
-      expect(input.value).toBe('1.234.5');
-      expect(host.control.value).toBe(12345);
-      blur();
-      expect(input.value).toBe('12.345');
-    });
-
-    it('reads en-US thousands the same way', () => {
-      setup('en-US');
-      focus();
-      type('1,234.5');
-      expect(input.value).toBe('1234.5');
-      expect(host.control.value).toBe(1234.5);
-    });
-
-    it('still reads a single point as the decimal separator in nl-BE', () => {
+  /** A typed point or comma is always the decimal separator, also where the locale groups thousands with it. */
+  describe('typing the thousand separator of the locale', () => {
+    it('reads a point in nl-BE as the decimal separator', () => {
       setup('nl-BE');
       focus();
       type('1.234');
       expect(host.control.value).toBe(1.234);
+      blur();
+      expect(input.value).toBe('1,234');
     });
 
-    it('cuts decimals after dropping the thousand separators', () => {
+    it('reads a comma in en-US as the decimal separator', () => {
+      setup('en-US');
+      focus();
+      type('1,234');
+      expect(host.control.value).toBe(1.234);
+      blur();
+      expect(input.value).toBe('1.234');
+    });
+
+    it('cuts "1.234,5" in a 2-decimal field to 1.23', () => {
       setup('nl-BE', 2);
       focus();
-      type('1.234,567');
-      expect(input.value).toBe('1234,56');
-      expect(host.control.value).toBe(1234.56);
+      type('1.234,5');
+      expect(input.value).toBe('1.23');
+      expect(host.control.value).toBe(1.23);
+    });
+
+    it('reads "1.234" in a whole-number field as 1', () => {
+      setup('nl-BE', 0);
+      focus();
+      type('1.234');
+      expect(input.value).toBe('1.');
+      expect(host.control.value).toBe(1);
+      blur();
+      expect(input.value).toBe('1');
     });
   });
 
@@ -326,11 +302,11 @@ describe('AmountInputDirective', () => {
       expect(input.value).toBe('2');
     });
 
-    it('does not cut the digits after a separator that may still be a thousand separator', () => {
+    it('cuts the digits after a point straight away', () => {
       setup('nl-BE', 2);
       focus();
       type('1.234');
-      expect(input.value).toBe('1.234');
+      expect(input.value).toBe('1.23');
       expect(host.control.value).toBe(1.23);
       blur();
       expect(input.value).toBe('1,23');
@@ -397,19 +373,23 @@ describe('AmountInputDirective', () => {
       expect(input.value).toBe('12,5');
     });
 
-    it('reads a string with the locale grouping', () => {
-      host.control.setValue('1.234,5');
+    it('reads a numeric string with spaces around it', () => {
+      host.control.setValue(' 1500 ');
       fixture.detectChanges();
-      expect(input.value).toBe('1.234,5');
-      focus();
-      expect(input.value).toBe('1234,5');
+      expect(input.value).toBe('1.500');
     });
 
-    it('shows a string that is no number as it is', () => {
-      host.control.setValue('n/a');
+    it.each(['', '  '])('shows the empty string "%s" as an empty input', value => {
+      host.control.setValue(value);
       fixture.detectChanges();
-      expect(input.value).toBe('n/a');
-      expect(host.control.value).toBe('n/a');
+      expect(input.value).toBe('');
+    });
+
+    it.each(['n/a', '1.234,5', '0,84'])('shows "%s", which is no JavaScript number, as it is', value => {
+      host.control.setValue(value);
+      fixture.detectChanges();
+      expect(input.value).toBe(value);
+      expect(host.control.value).toBe(value);
     });
 
     it('leaves the text alone when the control is set to the value it already holds while typing', () => {

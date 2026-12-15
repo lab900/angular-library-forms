@@ -59,10 +59,12 @@ export interface AmountFieldInputOptions extends FormFieldBaseOptions {
 }
 
 /**
- * A number input that formats as the user types: thousand separators and a fixed number of decimals,
- * in the locale of `provideLab900Forms({ amountField: { locale } })` or of the application.
+ * A number input that shows the amount formatted when it is not focused: thousand separators and a fixed number
+ * of decimals, in the locale of `provideLab900Forms({ amountField: { locale } })` or of the application. While
+ * typing, a comma and a point are both the decimal separator, and decimals beyond `maxDecimals` are cut.
  *
- * The control value stays a `number`, so nothing has to be parsed back.
+ * The control value stays a `number`, so nothing has to be parsed back. The input uses the `decimal` keypad,
+ * which on iOS and many Android devices has no minus key, so a negative amount can't be typed there.
  *
  * @example
  * {

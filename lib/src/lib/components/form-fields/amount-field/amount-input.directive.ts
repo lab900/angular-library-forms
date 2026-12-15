@@ -16,8 +16,8 @@ import {
   getAmountFormatter,
   getDecimalSeparator,
   getThousandSeparator,
-  normalizePastedAmount,
 } from './amount.helpers';
+import { normalizePastedAmount } from './amount-paste';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { LAB900_FORM_MODULE_SETTINGS } from '../../../models/Lab900FormModuleSettings';
 
@@ -29,9 +29,11 @@ const MAX_EDIT_DECIMALS = 15;
 /**
  * Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input
  * stays `type="text"` with `inputmode="decimal"`, so the browser's language never decides how the text is read:
- * a comma and a point are both the decimal separator, and a keystroke that would make the text unreadable is
- * refused. While focused the input shows the plain number with the locale's decimal separator; on blur it shows
- * the formatted amount.
+ * a typed comma or point is always the decimal separator, decimals beyond `maxDecimals` are cut as they are typed,
+ * and a keystroke that would make the text unreadable is refused. While focused the input shows the plain number
+ * with the locale's decimal separator; on blur it shows the formatted amount.
+ *
+ * The `decimal` keypad of iOS and many Android devices has no minus key, so a negative amount can't be typed there.
  */
 @Directive({
   selector: 'input[lab900AmountInput]',
@@ -66,17 +68,6 @@ export class AmountInputDirective implements ControlValueAccessor {
   private readonly decimalSeparator: ',' | '.' = getDecimalSeparator(this.locale) === ',' ? ',' : '.';
   /** The locale's thousand separator when it is a comma or a point, e.g. the point of `nl-BE`. */
   private readonly groupSeparator = this.getGroupSeparator();
-  /** Thousands typed the way the locale shows them, then the decimal separator: `1.234,5` in `nl-BE`. */
-  private readonly groupedDecimalText = this.groupedPattern(`\\${this.decimalSeparator}\\d*`);
-  /** A second thousand separator typed: `1.234.5` in `nl-BE`, read as the whole number 12345. */
-  private readonly groupingText = this.groupedPattern(`\\${this.groupSeparator}\\d{0,3}`);
-  /**
-   * One thousand separator that may still turn into thousands (`1.23` in `nl-BE`). It is read as the decimal
-   * separator, but its digits are not cut to `maxDecimals` yet, so `1.234,5` can still be typed.
-   */
-  private readonly maybeGroupedText = this.groupSeparator
-    ? new RegExp(`^-?[1-9]\\d{0,2}\\${this.groupSeparator}\\d{0,3}$`)
-    : null;
   private value: number | null = null;
   /** The last edit text that could be read, restored when a keystroke is refused. */
   private editText = '';
@@ -100,7 +91,7 @@ export class AmountInputDirective implements ControlValueAccessor {
     } else {
       this.value = amount;
       // A string that is no number is shown as it is rather than hidden.
-      this.setText(amount == null && typeof value === 'string' ? value : this.toDisplayText(amount));
+      this.setText(amount == null && typeof value === 'string' && value.trim() ? value : this.toDisplayText(amount));
     }
   }
 
@@ -149,9 +140,7 @@ export class AmountInputDirective implements ControlValueAccessor {
       target.value = text;
     }
     this.editText = text;
-    this.value = this.groupingText?.test(text)
-      ? amountToNumber(text.split(this.groupSeparator as string).join(''))
-      : amountToNumber(this.truncateDecimals(text));
+    this.value = amountToNumber(text);
     this.onChange(this.value);
   }
 
@@ -210,22 +199,9 @@ export class AmountInputDirective implements ControlValueAccessor {
     }
   }
 
-  /**
-   * The text to keep for what was typed, or `null` to refuse it. Thousands typed before the decimal separator
-   * are dropped, so `1.234,5` becomes `1234,5`. Decimals beyond `maxDecimals` are cut, except after a
-   * separator that may still be a thousand separator.
-   */
+  /** The text to keep for what was typed, cut to `maxDecimals`, or `null` to refuse it. */
   private readEditText(v: string): string | null {
-    if (EDIT_TEXT.test(v)) {
-      return this.maybeGroupedText?.test(v) ? v : this.truncateDecimals(v);
-    }
-    if (this.groupedDecimalText?.test(v)) {
-      return this.truncateDecimals(v.split(this.groupSeparator as string).join(''));
-    }
-    if (this.groupingText?.test(v)) {
-      return v;
-    }
-    return null;
+    return EDIT_TEXT.test(v) ? this.truncateDecimals(v) : null;
   }
 
   private truncateDecimals(text: string, max = this.maxDecimals()): string {
@@ -240,12 +216,9 @@ export class AmountInputDirective implements ControlValueAccessor {
     if (typeof value === 'number') {
       return Number.isFinite(value) ? value : null;
     }
-    if (typeof value === 'string') {
-      const amount = amountToNumber(value.trim());
-      const normalized = amount == null ? normalizePastedAmount(value, this.groupSeparator ?? undefined) : null;
-      return amount ?? (normalized != null ? Number(normalized) : null);
-    }
-    return null;
+    const text = typeof value === 'string' ? value.trim() : '';
+    const amount = text ? Number(text) : NaN;
+    return Number.isFinite(amount) ? amount : null;
   }
 
   /**
@@ -264,11 +237,6 @@ export class AmountInputDirective implements ControlValueAccessor {
   private getGroupSeparator(): ',' | '.' | null {
     const separator = getThousandSeparator(this.locale);
     return (separator === ',' || separator === '.') && separator !== this.decimalSeparator ? separator : null;
-  }
-
-  /** Thousands the way the locale groups them (`1.234.567`), then `tail`. `null` without a usable separator. */
-  private groupedPattern(tail: string): RegExp | null {
-    return this.groupSeparator ? new RegExp(`^-?[1-9]\\d{0,2}(\\${this.groupSeparator}\\d{3})+${tail}$`) : null;
   }
 
   private toDisplayText(value: number | null): string {
