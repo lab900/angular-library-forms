@@ -4,6 +4,29 @@ All notable changes to `@lab900/forms` are documented in this file. The format i
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version follows the Angular major version.
 Breaking changes are marked **BREAKING**.
 
+## [22.3.2] - unreleased
+
+### Fixed
+
+- `lab900AmountInput` (and so the `Amount` field) no longer lets the browser's language decide how a typed decimal
+  comma is read. The input switched to `type="number"` while focused, so an English Chromium kept `0,84` as 84. It
+  now stays `type="text"` with `inputmode="decimal"`: a comma and a point are both the decimal separator, a keystroke
+  that would make the text unreadable (a letter, a second separator, a misplaced minus) is refused, and while
+  focused the value is shown with the locale's decimal separator, cut to `maxDecimals` like the formatted amount.
+  Thousands typed the way the locale shows them still work: `1.234,56` in Dutch is read as 1234.56 once the comma
+  is typed, and `1.234.567` as a whole number.
+- Pasting an amount into `lab900AmountInput` reads its separators instead of dropping the locale's thousand
+  separator, so `0.84` pasted with a Dutch locale is no longer kept as 84. With both a comma and a point the last
+  one is the decimal separator, and a separator that repeats is grouping. A single one is the decimal separator,
+  unless it is the locale's thousand separator followed by exactly three digits (`1.500` in Dutch is 1500). The
+  pasted text goes in at the caret, and text that is not a number is refused.
+- `lab900AmountInput` shows an empty input for `undefined`, reads a numeric string value (also one with the
+  locale's grouping, e.g. `1.234,5`), and shows a string that is no number as it is.
+
+### Added
+
+- `normalizePastedAmount()`, the helper that reads a pasted amount.
+
 ## [22.3.1] - 2026-10-22
 
 ### Fixed
