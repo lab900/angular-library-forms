@@ -4,6 +4,38 @@ All notable changes to `@lab900/forms` are documented in this file. The format i
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). The major version follows the Angular major version.
 Breaking changes are marked **BREAKING**.
 
+## [22.3.2] - unreleased
+
+### Changed
+
+- `getAmountFormatter()` returns a shared formatter per locale and decimals, and the separators are read once per
+  locale, so a grid with many amount inputs builds them once.
+- `lab900AmountInput` updates the control only when the typed number changes, so typing `2,` after `2` or `1,50`
+  after `1,5` no longer runs validators and `valueChanges` handlers.
+
+### Fixed
+
+- `getThousandSeparator()` returns the separator of locales that don't group 4 digits, such as `es-ES`, instead of
+  `'0'`, so a pasted `1.500` in Spanish is 1500. It returns an empty string for a locale that doesn't group.
+
+- `lab900AmountInput` (and so the `Amount` field) no longer lets the browser's language decide how a typed decimal
+  comma is read. The input switched to `type="number"` while focused, so an English Chromium kept `0,84` as 84. It
+  now stays `type="text"` with `inputmode="decimal"`: a typed comma or point is always the decimal separator (also
+  `1.234` in Dutch, which is 1.234), decimals beyond `maxDecimals` are cut as they are typed, a keystroke that would
+  make the text unreadable (a letter, a second separator, a misplaced minus) is refused, and while focused the value
+  is shown with the locale's decimal separator, cut to `maxDecimals` like the formatted amount. The `decimal` keypad
+  of iOS and many Android devices has no minus key, so a negative amount can't be typed there.
+- Pasting an amount into `lab900AmountInput` reads its separators instead of dropping the locale's thousand
+  separator, so `0.84` pasted with a Dutch locale is no longer kept as 84. With both a comma and a point the last
+  one is the decimal separator, and a separator that repeats is grouping. A single one is the decimal separator,
+  unless it is the locale's thousand separator followed by exactly three digits (`1.500` in Dutch is 1500). The
+  pasted text goes in at the caret, and text that is not a number is refused.
+- `lab900AmountInput` shows an empty input for `undefined`, reads a string value of digits with an optional minus
+  and one comma or point as the decimal separator (e.g. `'1.5'` or `'0,84'`), and shows any other string as it is.
+- `lab900AmountInput` no longer ignores a value written while the input is focused. A different value now replaces
+  the text being typed, so a `valueChanges` handler that writes a rounded value back into the same control changes
+  the text mid-typing.
+
 ## [22.3.1] - 2026-10-22
 
 ### Fixed

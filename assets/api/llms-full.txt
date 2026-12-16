@@ -530,6 +530,14 @@ Extends: `FormComponent<FormFieldSelect<T>>`
 
 Selector: `input[lab900AmountInput]`
 
+Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input
+stays `type="text"` with `inputmode="decimal"`, so the browser's language never decides how the text is read:
+a typed comma or point is always the decimal separator, decimals beyond `maxDecimals` are cut as they are typed,
+and a keystroke that would make the text unreadable is refused. While focused the input shows the plain number
+with the locale's decimal separator; on blur it shows the formatted amount.
+
+The `decimal` keypad of iOS and many Android devices has no minus key, so a negative amount can't be typed there.
+
 - `maxDecimals` (input, default `this.settings?.amountField?.maxDecimals`): `number | undefined` — The most decimals the value is formatted to. Defaults to `provideLab900Forms({ amountField: { maxDecimals } })`.
 - `minDecimals` (input, default `this.settings?.amountField?.minDecimals`): `number | undefined` — The fewest decimals the value is padded to. Defaults to `provideLab900Forms({ amountField: { minDecimals } })`.
 
@@ -656,10 +664,12 @@ Extends: `FormFieldBaseOptions`
 
 Extends: `FormFieldBase<T, AmountFieldInputOptions>`
 
-A number input that formats as the user types: thousand separators and a fixed number of decimals,
-in the locale of `provideLab900Forms({ amountField: { locale } })` or of the application.
+A number input that shows the amount formatted when it is not focused: thousand separators and a fixed number
+of decimals, in the locale of `provideLab900Forms({ amountField: { locale } })` or of the application. While
+typing, a comma and a point are both the decimal separator, and decimals beyond `maxDecimals` are cut.
 
-The control value stays a `number`, so nothing has to be parsed back.
+The control value stays a `number`, so nothing has to be parsed back. The input uses the `decimal` keypad,
+which on iOS and many Android devices has no minus key, so a negative amount can't be typed there.
 
 - `editType`: `EditType.Amount`
 - `icon?`: `Icon & { position?: 'left' | 'right' }` — An icon inside the form field, before or after the input.

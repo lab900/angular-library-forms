@@ -696,8 +696,8 @@
       "name": "FormFieldAmount",
       "kind": "interface",
       "typeParameters": "T extends string | number = string",
-      "source": "lib/src/lib/components/form-fields/amount-field/amount-field.model.ts#L75",
-      "description": "A number input that formats as the user types: thousand separators and a fixed number of decimals,\nin the locale of `provideLab900Forms({ amountField: { locale } })` or of the application.\n\nThe control value stays a `number`, so nothing has to be parsed back.",
+      "source": "lib/src/lib/components/form-fields/amount-field/amount-field.model.ts#L77",
+      "description": "A number input that shows the amount formatted when it is not focused: thousand separators and a fixed number\nof decimals, in the locale of `provideLab900Forms({ amountField: { locale } })` or of the application. While\ntyping, a comma and a point are both the decimal separator, and decimals beyond `maxDecimals` are cut.\n\nThe control value stays a `number`, so nothing has to be parsed back. The input uses the `decimal` keypad,\nwhich on iOS and many Android devices has no minus key, so a negative amount can't be typed there.",
       "example": "{\n  attribute: 'price',\n  title: 'label.price',\n  editType: EditType.Amount,\n  options: { prefix: '€', minDecimals: 2, maxDecimals: 2, align: 'right' },\n}",
       "extends": [
         "FormFieldBase<T, AmountFieldInputOptions>"
@@ -2256,7 +2256,8 @@
     "AmountInputDirective": {
       "name": "AmountInputDirective",
       "kind": "directive",
-      "source": "lib/src/lib/components/form-fields/amount-field/amount-input.directive.ts#L22",
+      "source": "lib/src/lib/components/form-fields/amount-field/amount-input.directive.ts#L46",
+      "description": "Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input\nstays `type=\"text\"` with `inputmode=\"decimal\"`, so the browser's language never decides how the text is read:\na typed comma or point is always the decimal separator, decimals beyond `maxDecimals` are cut as they are typed,\nand a keystroke that would make the text unreadable is refused. While focused the input shows the plain number\nwith the locale's decimal separator; on blur it shows the formatted amount.\n\nThe `decimal` keypad of iOS and many Android devices has no minus key, so a negative amount can't be typed there.",
       "selector": "input[lab900AmountInput]",
       "members": [
         {
