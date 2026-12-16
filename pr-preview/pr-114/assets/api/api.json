@@ -2256,7 +2256,7 @@
     "AmountInputDirective": {
       "name": "AmountInputDirective",
       "kind": "directive",
-      "source": "lib/src/lib/components/form-fields/amount-field/amount-input.directive.ts#L40",
+      "source": "lib/src/lib/components/form-fields/amount-field/amount-input.directive.ts#L46",
       "description": "Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input\nstays `type=\"text\"` with `inputmode=\"decimal\"`, so the browser's language never decides how the text is read:\na typed comma or point is always the decimal separator, decimals beyond `maxDecimals` are cut as they are typed,\nand a keystroke that would make the text unreadable is refused. While focused the input shows the plain number\nwith the locale's decimal separator; on blur it shows the formatted amount.\n\nThe `decimal` keypad of iOS and many Android devices has no minus key, so a negative amount can't be typed there.",
       "selector": "input[lab900AmountInput]",
       "members": [
