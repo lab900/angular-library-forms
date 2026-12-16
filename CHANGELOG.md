@@ -6,7 +6,17 @@ Breaking changes are marked **BREAKING**.
 
 ## [22.3.2] - unreleased
 
+### Changed
+
+- `getAmountFormatter()` returns a shared formatter per locale and decimals, and the separators are read once per
+  locale, so a grid with many amount inputs builds them once.
+- `lab900AmountInput` updates the control only when the typed number changes, so typing `2,` after `2` or `1,50`
+  after `1,5` no longer runs validators and `valueChanges` handlers.
+
 ### Fixed
+
+- `getThousandSeparator()` returns the separator of locales that don't group 4 digits, such as `es-ES`, instead of
+  `'0'`, so a pasted `1.500` in Spanish is 1500. It returns an empty string for a locale that doesn't group.
 
 - `lab900AmountInput` (and so the `Amount` field) no longer lets the browser's language decide how a typed decimal
   comma is read. The input switched to `type="number"` while focused, so an English Chromium kept `0,84` as 84. It

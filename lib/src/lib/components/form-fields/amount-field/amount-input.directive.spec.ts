@@ -92,12 +92,21 @@ describe('AmountInputDirective', () => {
       expect(input.value).toBe(`0${separator}85`);
     });
 
-    it('updates the control on every keystroke, before blur', () => {
+    it('updates the control as it is typed, before blur', () => {
       focus();
       type('2,');
       expect(host.control.value).toBe(2);
       type('5');
       expect(host.control.value).toBe(2.5);
+    });
+
+    it('updates the control only when the number changes', () => {
+      focus();
+      type('2');
+      const changes: unknown[] = [];
+      host.control.valueChanges.subscribe(v => changes.push(v));
+      type(',50');
+      expect(changes).toEqual([2.5]);
     });
 
     it('never switches the input to type="number"', () => {
@@ -460,6 +469,8 @@ describe('AmountInputDirective', () => {
       ['nl-BE', 4, '1,500', 1.5],
       ['en-US', 0, '1,500', 1500],
       ['en-US', 4, '1.500', 1.5],
+      // es-ES doesn't group 4 digits, so its thousand separator must be read from a larger number.
+      ['es-ES', 4, '1.500', 1500],
     ])('in %s with maxDecimals %s reads a pasted "%s" as %s', (locale, maxDecimals, pasted, value) => {
       setup(locale, maxDecimals);
       focus();

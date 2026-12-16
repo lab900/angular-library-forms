@@ -11,7 +11,6 @@ import {
   signal,
 } from '@angular/core';
 import {
-  amountToNumber,
   formatAmountWithoutRounding,
   getAmountFormatter,
   getDecimalSeparator,
@@ -27,6 +26,13 @@ const EDIT_TEXT = /^-?\d*([.,]\d*)?$/;
 const MAX_EDIT_DECIMALS = 15;
 /** A string value the directive reads: an optional minus, digits and one comma or point as the decimal separator. */
 const NUMBER_STRING = /^-?\d+([.,]\d+)?$/;
+/** Writes a number in full with a point and no grouping, e.g. `1234.5`. */
+const PLAIN_NUMBER = new Intl.NumberFormat('en-US', { useGrouping: false, maximumFractionDigits: 20 });
+
+/** Reads text that matches `EDIT_TEXT`: `null` when it holds no digit, e.g. `''`, `-` or `,`. */
+function editTextToNumber(text: string): number | null {
+  return /\d/.test(text) ? +text.replace(',', '.') : null;
+}
 
 /**
  * Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input
@@ -146,9 +152,7 @@ export class AmountInputDirective implements ControlValueAccessor {
         target.setSelectionRange(position, position);
       }
     }
-    this.editText = text;
-    this.value = amountToNumber(text);
-    this.onChange(this.value);
+    this.accept(text);
   }
 
   @HostListener('paste', ['$event'])
@@ -166,13 +170,13 @@ export class AmountInputDirective implements ControlValueAccessor {
       const current = target.value ?? '';
       const start = target.selectionStart ?? current.length;
       const end = target.selectionEnd ?? start;
-      const text = current.slice(0, start) + pasted + current.slice(end);
-      if (this.readEditText(text) == null) {
+      const text = this.readEditText(current.slice(0, start) + pasted + current.slice(end));
+      if (text == null) {
         return;
       }
       target.value = text;
-      this.onInput(text, target);
-      const caret = Math.min(start + pasted.length, target.value.length);
+      this.accept(text);
+      const caret = Math.min(start + pasted.length, text.length);
       target.setSelectionRange(caret, caret);
       this.onTouched();
     }
@@ -193,6 +197,16 @@ export class AmountInputDirective implements ControlValueAccessor {
       this.focused.set(false);
       this.setText(this.toDisplayText(this.value));
       this.onTouched();
+    }
+  }
+
+  /** Keeps the edit text and updates the control only when the number changed, so not for `2,` after `2`. */
+  private accept(text: string): void {
+    this.editText = text;
+    const value = editTextToNumber(text);
+    if (value !== this.value) {
+      this.value = value;
+      this.onChange(value);
     }
   }
 
@@ -224,7 +238,7 @@ export class AmountInputDirective implements ControlValueAccessor {
       return Number.isFinite(value) ? value : null;
     }
     const text = typeof value === 'string' ? value.trim() : '';
-    return NUMBER_STRING.test(text) ? amountToNumber(text) : null;
+    return NUMBER_STRING.test(text) ? editTextToNumber(text) : null;
   }
 
   /**
@@ -235,7 +249,7 @@ export class AmountInputDirective implements ControlValueAccessor {
     if (value == null) {
       return '';
     }
-    const plain = value.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 });
+    const plain = PLAIN_NUMBER.format(value);
     const cut = this.truncateDecimals(plain, this.maxDecimals() ?? MAX_EDIT_DECIMALS);
     return (cut.includes('.') ? cut.replace(/\.?0+$/, '') : cut).replace('.', this.decimalSeparator);
   }
