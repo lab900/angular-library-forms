@@ -53,4 +53,14 @@ describe('Amount Helpers', () => {
   it('getThousandSeparator returns correct separator for locale', () => {
     expect(getThousandSeparator('en-US')).toBe(',');
   });
+
+  it('getThousandSeparator returns the separator of a locale that does not group 4 digits', () => {
+    expect(getThousandSeparator('es-ES')).toBe('.');
+    expect(getDecimalSeparator('es-ES')).toBe(',');
+  });
+
+  it('getAmountFormatter returns the same formatter for the same locale and decimals', () => {
+    expect(getAmountFormatter('nl-BE', { maxDecimals: 2 })).toBe(getAmountFormatter('nl-BE', { maxDecimals: 2 }));
+    expect(getAmountFormatter('nl-BE', { maxDecimals: 2 })).not.toBe(getAmountFormatter('nl-BE', { maxDecimals: 3 }));
+  });
 });
