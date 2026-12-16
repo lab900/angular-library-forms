@@ -20,8 +20,11 @@ Breaking changes are marked **BREAKING**.
   one is the decimal separator, and a separator that repeats is grouping. A single one is the decimal separator,
   unless it is the locale's thousand separator followed by exactly three digits (`1.500` in Dutch is 1500). The
   pasted text goes in at the caret, and text that is not a number is refused.
-- `lab900AmountInput` shows an empty input for `undefined`, reads a string value that is a JavaScript number (e.g.
-  `'1.5'`), and shows any other string as it is.
+- `lab900AmountInput` shows an empty input for `undefined`, reads a string value of digits with an optional minus
+  and one comma or point as the decimal separator (e.g. `'1.5'` or `'0,84'`), and shows any other string as it is.
+- `lab900AmountInput` no longer ignores a value written while the input is focused. A different value now replaces
+  the text being typed, so a `valueChanges` handler that writes a rounded value back into the same control changes
+  the text mid-typing.
 
 ## [22.3.1] - 2026-10-22
 

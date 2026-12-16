@@ -253,7 +253,7 @@ describe('AmountInputDirective', () => {
       expect(host.control.value).toBe(1.23);
     });
 
-    it('reads "1.234" in a whole-number field as 1', () => {
+    it('reads a separator in a whole-number field as the decimal separator and cuts what follows', () => {
       setup('nl-BE', 0);
       focus();
       type('1.234');
@@ -300,6 +300,18 @@ describe('AmountInputDirective', () => {
       expect(host.control.value).toBe(2);
       blur();
       expect(input.value).toBe('2');
+    });
+
+    it('keeps the caret after a digit typed in the decimals when the last one is cut', () => {
+      setup('nl-BE', 2);
+      focus();
+      type('1,23');
+      input.value = '1,523';
+      input.setSelectionRange(3, 3);
+      input.dispatchEvent(new Event('input'));
+      expect(input.value).toBe('1,52');
+      expect(input.selectionStart).toBe(3);
+      expect(host.control.value).toBe(1.52);
     });
 
     it('cuts the digits after a point straight away', () => {
@@ -385,7 +397,17 @@ describe('AmountInputDirective', () => {
       expect(input.value).toBe('');
     });
 
-    it.each(['n/a', '1.234,5', '0,84'])('shows "%s", which is no JavaScript number, as it is', value => {
+    it('reads a string with a decimal comma, also once focused', () => {
+      host.control.setValue('0,84');
+      fixture.detectChanges();
+      expect(input.value).toBe('0,84');
+      focus();
+      expect(input.value).toBe('0,84');
+      blur();
+      expect(input.value).toBe('0,84');
+    });
+
+    it.each(['n/a', '1.234,5', '1e3', '0x10'])('shows "%s", which is no JavaScript number, as it is', value => {
       host.control.setValue(value);
       fixture.detectChanges();
       expect(input.value).toBe(value);

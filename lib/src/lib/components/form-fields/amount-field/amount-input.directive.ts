@@ -25,6 +25,8 @@ import { LAB900_FORM_MODULE_SETTINGS } from '../../../models/Lab900FormModuleSet
 const EDIT_TEXT = /^-?\d*([.,]\d*)?$/;
 /** The most decimals shown while editing a value without `maxDecimals`, which hides floating point noise. */
 const MAX_EDIT_DECIMALS = 15;
+/** A string value the directive reads: an optional minus, digits and one comma or point as the decimal separator. */
+const NUMBER_STRING = /^-?\d+([.,]\d+)?$/;
 
 /**
  * Turns a text input into an amount input. The control value is a `number` (or `null` when empty). The input
@@ -137,7 +139,12 @@ export class AmountInputDirective implements ControlValueAccessor {
       return;
     }
     if (text !== v) {
+      const caret = target.selectionStart;
       target.value = text;
+      if (caret != null) {
+        const position = Math.min(caret, text.length);
+        target.setSelectionRange(position, position);
+      }
     }
     this.editText = text;
     this.value = amountToNumber(text);
@@ -217,8 +224,7 @@ export class AmountInputDirective implements ControlValueAccessor {
       return Number.isFinite(value) ? value : null;
     }
     const text = typeof value === 'string' ? value.trim() : '';
-    const amount = text ? Number(text) : NaN;
-    return Number.isFinite(amount) ? amount : null;
+    return NUMBER_STRING.test(text) ? amountToNumber(text) : null;
   }
 
   /**
