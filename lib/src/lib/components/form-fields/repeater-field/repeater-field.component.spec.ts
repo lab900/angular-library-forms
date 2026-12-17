@@ -173,7 +173,7 @@ describe('RepeaterFieldComponent', () => {
               nestedFields: [
                 { editType: EditType.Input, attribute: 'key', options: { hide: true } },
                 ...['A', 'B', 'C'].map(key => ({
-                  editType: EditType.Input,
+                  editType: EditType.Input as const,
                   attribute: 'content',
                   title: key,
                   options: { hide: (data: { key?: string }) => data?.key !== key, required },

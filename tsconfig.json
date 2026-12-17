@@ -8,11 +8,6 @@
     "sourceMap": true,
     "declaration": false,
     "strict": true,
-    /**
-     * Also the Angular v22 default. ts-jest reads the flag here, and only here: its own
-     * `isolatedModules` transform option is deprecated. tsconfig.spec.json inherits this, so
-     * ts-jest keeps the fast transpile-only path without any option in jest.config.js.
-     */
     "isolatedModules": true,
     "experimentalDecorators": true,
     "module": "ES2022",
@@ -20,7 +15,7 @@
     "importHelpers": true,
     "target": "ES2022",
     "useDefineForClassFields": false,
-    "types": ["jest", "node"],
+    "types": ["node"],
     "paths": {
       "@lab900/forms": ["./lib/src/public-api.ts"]
     }

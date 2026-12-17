@@ -39,7 +39,7 @@ describe('SelectFieldComponent', () => {
       ...basicSelectSchema,
       options: { fetchOptionsOnFocus: true, selectOptions: [] },
     });
-    const spy = jest.spyOn(component as any, 'selectOptionsListener');
+    const spy = vi.spyOn(component as any, 'selectOptionsListener');
     component.onFocus();
     expect(spy).toHaveBeenCalled();
   });
@@ -189,7 +189,7 @@ describe('SelectFieldComponent', () => {
     });
 
     it('should handle toggle all selection correctly', () => {
-      const spy = jest.spyOn(component, 'handleToggleAllSelection');
+      const spy = vi.spyOn(component, 'handleToggleAllSelection');
       selectAll.nativeElement.click();
       expect(spy).toHaveBeenCalled();
       expect(component.selectAllState()).toEqual('checked');

@@ -13,12 +13,7 @@ One Angular CLI workspace with two projects (see `angular.json`):
 **source**, not `dist/`. One `npm start` is enough: the dev server watches `lib/` too, and a change in a
 library file rebuilds and reloads the showcase. You never need `dist/` to develop or to test.
 
-Three places hold that source mapping. Change them together:
-
-- `tsconfig.json` -> `paths` (the app build and the IDE).
-- `tsconfig.spec.json` -> `paths` (type checking of the specs).
-- `jest.config.js` -> `moduleNameMapper` (module resolution at test run time).
-
+That source mapping lives in one place, `tsconfig.json` -> `paths`; `lib/tsconfig.spec.json` extends it.
 `src/styles.scss` uses `../lib/theming` for the same reason. `dist/@lab900/forms` is now only a release
 artefact: `npm run build:forms:prod` produces it and CI publishes it.
 
@@ -31,21 +26,20 @@ npm start                    # serve the showcase on http://localhost:4900, libr
 npm run build:forms:prod     # production library build (what CI publishes)
 npm run lint                 # eslint over both projects (ts + html)
 npm run prettier             # write formatting over the whole repo
-npm test                     # plain jest on jest-preset-angular
+npm test                     # ng test forms: Vitest through @angular/build:unit-test
 ```
 
-There is no `ng test` target and no `@angular-builders/jest`. `npm test` runs the `jest` binary, so
-`jest.config.js` is the whole test configuration and every jest flag works in either case form. Note that
-jest 30 renamed the path flag to the plural `test-path-patterns`. Run one test file or one test:
+The `test` target of the `forms` project in `angular.json` is the whole test configuration: jsdom, the zone
+based TestBed (`polyfills: zone.js, zone.js/testing`) and `isolate: true`, so every spec file gets a fresh
+module registry. Specs are type checked against `lib/tsconfig.spec.json`; `describe`, `it`, `expect` and `vi`
+are globals. Run one test file or one test:
 
 ```bash
-npm test -- --testPathPatterns=select-field
-npm test -- --testPathPatterns=form-container --testNamePattern="should patch values correctly"
+npm test -- --include='**/select-field*.spec.ts'
+npm test -- --include='**/form-container.component.spec.ts' --filter='should patch values correctly'
 ```
 
-Tests live next to the code in `lib/` and import by relative path. `jest.config.js` roots are `src/` and
-`lib/`. `setup-jest.ts` calls `setupZoneTestEnv()`, the zone based Angular test environment. The zoneless
-variant is `setupZonelessTestEnv()` from `jest-preset-angular/setup-env/zoneless`.
+Tests live next to the code in `lib/` and import by relative path. The showcase app has no specs.
 
 ## Architecture
 
