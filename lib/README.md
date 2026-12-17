@@ -37,7 +37,7 @@ The pipeline builds and stages the package. See the release steps in the
 
 ## Running unit tests
 
-Run `npm test` in the repository root. The tests run with [Jest](https://jestjs.io/) and use the
+Run `npm test` in the repository root. The tests run with [Vitest](https://vitest.dev/) through the Angular CLI and use the
 sources in `lib/`, not the build output.
 
 ## Further help

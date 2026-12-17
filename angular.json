@@ -177,7 +177,16 @@
           "configurations": {
             "production": {
               "tsConfig": "lib/tsconfig.lib.prod.json"
-            }
+            },
+            "development": {}
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "lib/tsconfig.spec.json",
+            "polyfills": ["zone.js", "zone.js/testing"],
+            "isolate": true
           }
         },
         "lint": {

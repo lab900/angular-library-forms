@@ -61,7 +61,7 @@ describe('Lab900Form', () => {
 
   it('should not emit valueChanges events when emitEvent is false', () => {
     fixture.componentRef.setInput('schema', simpleInputSchema);
-    const mockSub = jest.fn();
+    const mockSub = vi.fn();
     const sub = component.form.valueChanges.subscribe(mockSub);
     component.patchValues({ name: 'John Doe' }, false);
     expect(mockSub).not.toHaveBeenCalled();
@@ -72,7 +72,7 @@ describe('Lab900Form', () => {
 
   it('should emit valueChanges events when emitEvent is true', () => {
     fixture.componentRef.setInput('schema', simpleInputSchema);
-    const mockSub = jest.fn();
+    const mockSub = vi.fn();
     const sub = component.form.valueChanges.subscribe(mockSub);
     component.patchValues({ name: 'John Doe' });
     expect(mockSub).toHaveBeenCalledWith({ name: 'John Doe' });

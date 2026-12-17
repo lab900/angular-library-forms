@@ -1,3 +1,4 @@
+import { MockInstance } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Lab900Form } from '../components/form-container/form-container.component';
 import { EditType } from '../models/editType';
@@ -12,14 +13,14 @@ import { resetLab900DevWarnings, setLab900DevWarnings } from './dev-warnings';
  */
 describe('dev warnings', () => {
   let fixture: ComponentFixture<Lab900Form<any>>;
-  let warn: jest.SpyInstance;
+  let warn: MockInstance;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: RENDER_TESTING_PROVIDERS,
     }).compileComponents();
     fixture = TestBed.createComponent(Lab900Form);
-    warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     // provideLab900Forms() runs once per test module, so reset the "warn once" record per spec.
     setLab900DevWarnings(true);
     resetLab900DevWarnings();
@@ -42,7 +43,7 @@ describe('dev warnings', () => {
 
   describe('an unknown edit type', () => {
     it('names the field and the bad edit type instead of silently rendering a placeholder', () => {
-      render({ fields: [{ attribute: 'mystery', editType: 'NotAType' as EditType }] });
+      render({ fields: [{ attribute: 'mystery', editType: 'NotAType' as EditType.Input }] });
 
       const warnings = matching('Unknown editType');
       expect(warnings).toHaveLength(1);
@@ -158,7 +159,7 @@ describe('dev warnings', () => {
     it('silences everything', () => {
       setLab900DevWarnings(false);
 
-      render({ fields: [{ attribute: 'mystery', editType: 'NotAType' as EditType }] });
+      render({ fields: [{ attribute: 'mystery', editType: 'NotAType' as EditType.Input }] });
 
       expect(messages()).toHaveLength(0);
       setLab900DevWarnings(true);

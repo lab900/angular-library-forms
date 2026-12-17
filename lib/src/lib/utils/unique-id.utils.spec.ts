@@ -1,7 +1,7 @@
 import { uniqueId } from './unique-id.utils';
 
 /**
- * The counter is module state and jest gives every test file a fresh module registry. This call
+ * The counter is module state and Vitest gives every test file a fresh module registry. This call
  * runs before the tests, so it is the first call on that counter, whatever the test order is.
  */
 const firstId = uniqueId();
